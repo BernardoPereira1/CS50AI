@@ -72,13 +72,10 @@ def main():
 
 
 def preprocess(sentence):
-    """
-    Convert `sentence` to a list of its words.
-    Pre-process sentence by converting all characters to lowercase
-    and removing any word that does not contain at least one alphabetic
-    character.
-    """
-    raise NotImplementedError
+    # Converte a frase para minúsculas e tokeniza em palavras.
+    tokens = nltk.word_tokenize(sentence.lower())
+    # Mantém apenas tokens que têm pelo menos uma letra (descarta pontuação/números puros).
+    return [token for token in tokens if any(c.isalpha() for c in token)]
 
 
 def np_chunk(tree):
