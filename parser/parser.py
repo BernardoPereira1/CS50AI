@@ -17,7 +17,7 @@ V -> "smiled" | "tell" | "were"
 
 # Regras de produção da gramática.
 #   S  : frase (sujeito + predicado, ou duas frases ligadas por conjunção)
-#   NP : sintagma nominal   ("holmes", "the red armchair", "the palm of my hand")
+#   NP : sintagma nominal   ("holmes", "the red armchair", "my hand")
 #   VP : sintagma verbal    ("sat", "lit a pipe", "never said a word")
 #   AP : sintagma adjetival ("little moist red") -> permite vários adjetivos
 #   PP : sintagma preposicional ("in the red armchair")

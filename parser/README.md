@@ -102,12 +102,22 @@ Algumas frases produzem mais do que uma árvore (por exemplo, a frase 9 gera 6 e
 
 ## 3. Funcionalidades Extra Desenvolvidas com Apoio de IA
 
-> *[A completar: descrever aqui as funcionalidades extra desenvolvidas, se existirem, seguindo o formato abaixo.]*
+Em conformidade com a grelha de avaliação e a política de desenvolvimento assistido por IA, foram concebidas e implementadas três funcionalidades modulares no branch `features`. Todas importam o `parser.py` sem o alterar, pelo que os testes do `check50` não são afetados.
 
-### 3.1. Nome da Funcionalidade (`ficheiro.py`)
-* **Branch:** `feature/...`
-* **Documentação:** `FEATURE_....md`
-* **Descrição:** ...
+### 3.1. Análise das Funções Sintáticas em Português (`funcoes_sintaticas.py`) — *feature complexa*
+* **Branch:** `features`
+* **Documentação:** `FEATURE_funcoes_sintaticas.md`
+* **Descrição:** Percorre recursivamente a árvore sintática e identifica a função de cada constituinte com a terminologia da gramática portuguesa: sujeito, predicado (simples ou composto), complemento direto e indireto, complementos circunstanciais de tempo, lugar e modo, determinantes, modificadores e complementos do nome. Classifica também o tipo de frase e de oração (coordenada copulativa, subordinada adverbial temporal) e traduz cada palavra para português. Para frases ambíguas, permite comparar todas as interpretações (`--todas`).
+
+### 3.2. Métricas das Árvores Sintáticas (`metricas.py`) — *feature regular*
+* **Branch:** `features`
+* **Documentação:** `FEATURE_metricas.md`
+* **Descrição:** Calcula para cada frase o número de árvores (fator de ambiguidade), a altura, o número de nós, o fator de ramificação médio, o número de sintagmas de cada tipo e de NP chunks. Apresenta uma tabela comparativa no terminal, com médias e destaques, e exporta-a para CSV (`--csv`).
+
+### 3.3. Sugestões para Palavras Desconhecidas (`sugestoes.py`) — *feature simples*
+* **Branch:** `features`
+* **Documentação:** `FEATURE_sugestoes.md`
+* **Descrição:** Em vez de terminar com um erro quando a frase contém palavras fora do vocabulário, identifica-as e sugere as mais parecidas (*"Querias dizer 'holmes'?"*) com `difflib`. Depois, oferece-se para analisar a frase corrigida.
 
 ---
 
@@ -120,7 +130,8 @@ Em estrito cumprimento do regulamento e da política institucional da UAlg (RT.8
   1. Análise do projeto e explicação do funcionamento do `ChartParser` e das regras da gramática.
   2. Validação das 10 frases de teste e identificação de limitações da gramática (adjetivos múltiplos, posição dos advérbios, regra redundante `S -> N V`).
   3. Revisão da gramática, simplificação de `np_chunk` e adição de comentários ao código.
-  4. Geração da documentação técnica (este README).
+  4. Sugestão e implementação das funcionalidades extra (`funcoes_sintaticas.py`, `metricas.py` e `sugestoes.py`).
+  5. Geração da documentação técnica (este README e os ficheiros `FEATURE_*.md`).
 - **Transparência e Domínio:** Toda a lógica gerada com auxílio das ferramentas foi inspecionada, testada com `check50` e assimilada pelo estudante para a respetiva defesa presencial.
 
 ### Exemplos de Prompts e Respostas
@@ -151,6 +162,23 @@ python parser.py sentences/1.txt
 ### Análise de uma Frase Introduzida pelo Utilizador:
 ```bash
 python parser.py
+```
+
+### Análise das Funções Sintáticas em Português:
+```bash
+python funcoes_sintaticas.py sentences/4.txt
+python funcoes_sintaticas.py sentences/9.txt --todas
+```
+
+### Métricas das Árvores Sintáticas:
+```bash
+python metricas.py
+python metricas.py sentences/9.txt --csv metricas.csv
+```
+
+### Sugestões para Palavras Desconhecidas:
+```bash
+python sugestoes.py
 ```
 
 ### Validação com Ferramentas CS50:
