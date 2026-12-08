@@ -1,0 +1,148 @@
+# Trabalho Prático: Parser (Gramáticas Livres de Contexto e Análise Sintática)
+
+**Unidade Curricular:** Inteligência Artificial  
+**Curso:** Licenciatura em Engenharia de Sistemas e Tecnologias Informáticas (LESTI) — 3.º Ano  
+**Instituição:** Universidade do Algarve (UAlg)  
+**Ano Letivo:** 2026/2027  
+**Docente:** Jaime A. Martins  
+
+---
+## 1. Introdução e Enquadramento
+
+O presente trabalho prático enquadra-se no módulo de **Linguagem (Processamento de Linguagem Natural)** da unidade curricular de Inteligência Artificial, tendo por base o projeto *Parser* do programa curricular *CS50's Introduction to Artificial Intelligence with Python* da Universidade de Harvard.
+
+O objetivo central consiste em construir um analisador sintático (*parser*) capaz de determinar a estrutura gramatical de frases em inglês, através de uma **Gramática Livre de Contexto** (*Context-Free Grammar*, CFG) e da biblioteca `nltk`:
+- **Símbolos terminais:** as palavras do vocabulário, cada uma associada à sua categoria gramatical (nome, verbo, adjetivo, etc.).
+- **Símbolos não-terminais:** as regras de produção que descrevem como as palavras se combinam em sintagmas e frases.
+
+O objetivo prático não é apenas reconhecer se uma frase é gramatical, mas também gerar a respetiva **árvore sintática** e extrair automaticamente os **noun phrase chunks**, isto é, os sintagmas nominais mínimos da frase.
+
+---
+
+## 2. Modelação Gramatical e Implementação
+
+### 2.1. Símbolos Terminais (Vocabulário)
+Cada palavra pertence a uma categoria gramatical, definida na constante `TERMINALS` (fornecida pelo CS50):
+
+| Símbolo | Categoria | Exemplos |
+|---|---|---|
+| `N` | Nome | *holmes*, *pipe*, *armchair* |
+| `V` | Verbo | *sat*, *lit*, *chuckled* |
+| `Adj` | Adjetivo | *red*, *dreadful*, *little* |
+| `Adv` | Advérbio | *down*, *here*, *never* |
+| `Det` | Determinante | *a*, *the*, *my* |
+| `P` | Preposição | *in*, *on*, *before* |
+| `Conj` | Conjunção | *and*, *until* |
+
+### 2.2. Regras de Produção (Não-Terminais)
+As regras definidas na constante `NONTERMINALS` descrevem a estrutura das frases:
+
+$$S \rightarrow NP\ VP \mid S\ Conj\ S$$
+$$NP \rightarrow N \mid Det\ N \mid Det\ Adj\ N \mid NP\ PP \mid NP\ Adv$$
+$$VP \rightarrow V \mid V\ NP \mid V\ PP \mid V\ Adv \mid VP\ Conj\ VP$$
+$$PP \rightarrow P\ NP$$
+
+As regras **recursivas** (`NP -> NP PP`, `S -> S Conj S`, `VP -> VP Conj VP`) permitem gerar frases de comprimento arbitrário, como *"the palm of my hand"* ou orações coordenadas por *"and"*.
+
+### 2.3. Algoritmo de Análise
+A gramática é carregada com `nltk.CFG.fromstring` e analisada por um `nltk.ChartParser`, que recorre a **programação dinâmica** para guardar numa tabela (*chart*) os constituintes já reconhecidos, evitando recomputações. O parser devolve **todas** as árvores possíveis: mais do que uma árvore significa que a frase é ambígua segundo a gramática.
+
+### 2.4. Funções Implementadas
+- **`preprocess(sentence)`:** converte a frase para minúsculas, tokeniza-a com `nltk.word_tokenize` e descarta os tokens sem qualquer carácter alfabético (pontuação, números).
+- **`np_chunk(tree)`:** percorre todas as subárvores com rótulo `NP` e devolve apenas as que **não contêm outro `NP`** no seu interior (sintagmas nominais mínimos).
+
+### 2.5. Exemplo de Execução
+Para a frase *"Holmes lit a pipe."*:
+```
+            S
+   _________|___
+  |             VP
+  |      _______|___
+  NP    |           NP
+  |     |        ___|___
+  N     V      Det      N
+  |     |       |       |
+holmes lit      a      pipe
+
+Noun Phrase Chunks
+holmes
+a pipe
+```
+
+### 2.6. Resumo dos Resultados Obtidos
+| # | Frase | Resultado | Noun Phrase Chunks |
+|---|---|---|---|
+| 1 | *Holmes sat.* | ✅ | holmes |
+| 2 | *Holmes lit a pipe.* | ✅ | holmes · a pipe |
+| 3 | *We arrived the day before Thursday.* | ✅ | we · the day · thursday |
+| 4 | *Holmes sat in the red armchair and he chuckled.* | ✅ | holmes · the red armchair · he |
+| 5 | *My companion smiled an enigmatical smile.* | ✅ | my companion · an enigmatical smile |
+| 6 | *Holmes chuckled to himself.* | ✅ | holmes · himself |
+| 7 | *She never said a word until we were at the door here.* | ✅ | she · a word · we · the door |
+| 8 | *Holmes sat down and lit his pipe.* | ✅ | holmes · his pipe |
+| 9 | *I had a country walk on Thursday and came home in a dreadful mess.* | ✅ | i · a country walk · thursday · home · a dreadful mess |
+| 10 | *I had a little moist red paint in the palm of my hand.* | ❌ | — |
+
+### 2.7. Limitações Conhecidas
+- A regra `NP -> Det Adj N` admite apenas **um** adjetivo, pelo que a frase 10 (*"a little moist red paint"*) não é reconhecida. Uma solução é introduzir um sintagma adjetival recursivo: `AP -> Adj | Adj AP` e `NP -> Det AP N`.
+- O advérbio em *"She never said"* é absorvido pelo sujeito através de `NP -> NP Adv`, o que não é linguisticamente correto; a regra `VP -> Adv VP` seria mais adequada.
+
+---
+
+## 3. Funcionalidades Extra Desenvolvidas com Apoio de IA
+
+> *[A completar: descrever aqui as funcionalidades extra desenvolvidas, se existirem, seguindo o formato abaixo.]*
+
+### 3.1. Nome da Funcionalidade (`ficheiro.py`)
+* **Branch:** `feature/...`
+* **Documentação:** `FEATURE_....md`
+* **Descrição:** ...
+
+---
+
+## 4. Declaração e Política de Uso de Inteligência Artificial
+
+Em estrito cumprimento do regulamento e da política institucional da UAlg (RT.89/2026) para a avaliação da componente prática:
+
+- **Ferramentas Utilizadas:** Modelos de Linguagem de Larga Escala (LLM / IA Generativa — Claude *[acrescentar outras, se aplicável]*).
+- **Finalidade:**
+  1. Análise do projeto e explicação do funcionamento do `ChartParser` e das regras da gramática.
+  2. Validação das 10 frases de teste e identificação de limitações da gramática.
+  3. Geração da documentação técnica (este README).
+- **Transparência e Domínio:** Toda a lógica gerada com auxílio das ferramentas foi inspecionada, testada com `check50` e assimilada pelo estudante para a respetiva defesa presencial.
+
+### Exemplos de Prompts e Respostas
+
+#### Exemplo 1: Análise do projeto
+- **Prompt:** *"Analisa este projeto, diz-me o que faz e como funciona"*
+- **Output Resumido da IA:** *"O programa usa uma gramática livre de contexto e um ChartParser do NLTK para gerar a árvore sintática de uma frase e extrair os sintagmas nominais mínimos. A regra Det Adj N aceita apenas um adjetivo, pelo que a frase 10 não é reconhecida; a regra S -> N V é redundante e gera árvores duplicadas."*
+
+#### Exemplo 2: *[A completar]*
+- **Prompt:** *...*
+- **Output Resumido da IA:** *...*
+
+---
+
+## 5. Instruções de Execução
+
+### Instalação de Dependências:
+```bash
+pip install -r requirements.txt
+python -c "import nltk; nltk.download('punkt_tab')"
+```
+
+### Análise de uma Frase de Teste:
+```bash
+python parser.py sentences/1.txt
+```
+
+### Análise de uma Frase Introduzida pelo Utilizador:
+```bash
+python parser.py
+```
+
+### Validação com Ferramentas CS50:
+```bash
+check50 ai50/projects/2024/x/parser
+style50 parser.py
+```
