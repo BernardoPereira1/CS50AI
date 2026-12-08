@@ -1,6 +1,7 @@
 import nltk
 import sys
 
+# Vocabulário (fornecido pelo CS50): associa cada palavra à sua categoria.
 TERMINALS = """
 Adj -> "country" | "dreadful" | "enigmatical" | "little" | "moist" | "red"
 Adv -> "down" | "here" | "never"
@@ -14,22 +15,19 @@ V -> "arrived" | "came" | "chuckled" | "had" | "lit" | "said" | "sat"
 V -> "smiled" | "tell" | "were"
 """
 
+# Regras de produção da gramática.
+#   S  : frase (sujeito + predicado, ou duas frases ligadas por conjunção)
+#   NP : sintagma nominal   ("holmes", "the red armchair", "the palm of my hand")
+#   VP : sintagma verbal    ("sat", "lit a pipe", "never said a word")
+#   AP : sintagma adjetival ("little moist red") -> permite vários adjetivos
+#   PP : sintagma preposicional ("in the red armchair")
 NONTERMINALS = """
-S -> N V
-S -> NP VP
-S -> S Conj S
+S -> NP VP | S Conj S
 
-NP -> N
-NP -> Det N
-NP -> Det Adj N
-NP -> NP PP
-NP -> NP Adv
+NP -> N | Det N | Det AP N | NP PP
+AP -> Adj | Adj AP
 
-VP -> V
-VP -> V NP
-VP -> V PP
-VP -> V Adv
-VP -> VP Conj VP
+VP -> V | V NP | VP PP | VP Adv | Adv VP | VP Conj VP
 
 PP -> P NP
 """
@@ -40,19 +38,23 @@ parser = nltk.ChartParser(grammar)
 
 def main():
 
-    # If filename specified, read sentence from file
+    # Se for indicado um ficheiro, lê a frase a partir dele
     if len(sys.argv) == 2:
         with open(sys.argv[1]) as f:
             s = f.read()
 
-    # Otherwise, get sentence as input
+    # Caso contrário, pede a frase ao utilizador
     else:
         s = input("Sentence: ")
 
-    # Convert input into list of words
-    s = preprocess(s)
+    # Converte a frase numa lista de palavras
+    try:
+        s = preprocess(s)
+    except LookupError:
+        sys.exit("Tokenizador do NLTK em falta. Corre:\n"
+                 "python -c \"import nltk; nltk.download('punkt_tab')\"")
 
-    # Attempt to parse sentence
+    # Tenta analisar a frase (ValueError = palavra fora do vocabulário)
     try:
         trees = list(parser.parse(s))
     except ValueError as e:
@@ -62,7 +64,7 @@ def main():
         print("Could not parse sentence.")
         return
 
-    # Print each tree with noun phrase chunks
+    # Imprime cada árvore possível e os respetivos noun phrase chunks
     for tree in trees:
         tree.pretty_print()
 
@@ -72,38 +74,29 @@ def main():
 
 
 def preprocess(sentence):
-    # Converte a frase para minúsculas e tokeniza em palavras.
+    """
+    Converte `sentence` numa lista de palavras em minúsculas,
+    descartando os tokens que não contêm nenhum carácter alfabético
+    (pontuação, números, etc.).
+    """
     tokens = nltk.word_tokenize(sentence.lower())
-    # Mantém apenas tokens que têm pelo menos uma letra (descarta pontuação/números puros).
     return [token for token in tokens if any(c.isalpha() for c in token)]
 
 
 def np_chunk(tree):
     """
-    Devolve todas as NP que NÃO contêm outras NP dentro delas (noun phrase chunks mínimas).
-    Percorre toda a árvore recursivamente.
+    Devolve a lista de todos os noun phrase chunks da árvore,
+    isto é, as subárvores com rótulo "NP" que não contêm
+    nenhuma outra subárvore "NP" no seu interior.
     """
-    # Lista onde serão guardados os chunks mínimos (NP sem NP internas).
     chunks = []
-
-    # Função auxiliar: verifica recursivamente se existe alguma NP descendente.
-    def has_inner_np(node):
-        if not isinstance(node, nltk.Tree):
-            return False
-        for child in node:
-            if isinstance(child, nltk.Tree):
-                if child.label() == "NP" or has_inner_np(child):
-                    return True
-        return False
-
-    # Percorre cada subárvore rotulada como NP e guarda apenas as que não têm NP internas.
-    for subtree in tree.subtrees(lambda t: isinstance(t, nltk.Tree) and t.label() == "NP"):
-        if not has_inner_np(subtree):
+    for subtree in tree.subtrees(lambda t: t.label() == "NP"):
+        # subtrees() inclui a própria subárvore, por isso contamos
+        # quantos NP existem: se houver só 1, é a própria (NP mínima)
+        nps = list(subtree.subtrees(lambda t: t.label() == "NP"))
+        if len(nps) == 1:
             chunks.append(subtree)
-
-    # Devolve a lista de NP mínimas.
     return chunks
-
 
 
 if __name__ == "__main__":

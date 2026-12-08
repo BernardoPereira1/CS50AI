@@ -38,11 +38,23 @@ Cada palavra pertence a uma categoria gramatical, definida na constante `TERMINA
 As regras definidas na constante `NONTERMINALS` descrevem a estrutura das frases:
 
 $$S \rightarrow NP\ VP \mid S\ Conj\ S$$
-$$NP \rightarrow N \mid Det\ N \mid Det\ Adj\ N \mid NP\ PP \mid NP\ Adv$$
-$$VP \rightarrow V \mid V\ NP \mid V\ PP \mid V\ Adv \mid VP\ Conj\ VP$$
+$$NP \rightarrow N \mid Det\ N \mid Det\ AP\ N \mid NP\ PP$$
+$$AP \rightarrow Adj \mid Adj\ AP$$
+$$VP \rightarrow V \mid V\ NP \mid VP\ PP \mid VP\ Adv \mid Adv\ VP \mid VP\ Conj\ VP$$
 $$PP \rightarrow P\ NP$$
 
-As regras **recursivas** (`NP -> NP PP`, `S -> S Conj S`, `VP -> VP Conj VP`) permitem gerar frases de comprimento arbitrário, como *"the palm of my hand"* ou orações coordenadas por *"and"*.
+| Não-terminal | Significado | Exemplo |
+|---|---|---|
+| `S` | Frase | *holmes sat* |
+| `NP` | Sintagma nominal | *the palm of my hand* |
+| `AP` | Sintagma adjetival | *little moist red* |
+| `VP` | Sintagma verbal | *never said a word* |
+| `PP` | Sintagma preposicional | *in the red armchair* |
+
+Decisões de modelação:
+- **Recursividade:** as regras `NP -> NP PP`, `AP -> Adj AP`, `S -> S Conj S` e `VP -> VP Conj VP` permitem gerar frases de comprimento arbitrário, como *"the palm of my hand"*, *"a little moist red paint"* ou orações coordenadas por *"and"*/*"until"*.
+- **Advérbios no sintagma verbal:** `Adv VP` (*"never said"*) e `VP Adv` (*"sat down"*, *"were at the door here"*) fazem com que o advérbio modifique o verbo e não o sujeito.
+- **Sem sobregeração:** a gramática rejeita frases agramaticais como *"Holmes sat in red armchair"* (falta determinante), *"Armchair on the sat Holmes"* ou *"Holmes and he"*.
 
 ### 2.3. Algoritmo de Análise
 A gramática é carregada com `nltk.CFG.fromstring` e analisada por um `nltk.ChartParser`, que recorre a **programação dinâmica** para guardar numa tabela (*chart*) os constituintes já reconhecidos, evitando recomputações. O parser devolve **todas** as árvores possíveis: mais do que uma árvore significa que a frase é ambígua segundo a gramática.
@@ -81,11 +93,10 @@ a pipe
 | 7 | *She never said a word until we were at the door here.* | ✅ | she · a word · we · the door |
 | 8 | *Holmes sat down and lit his pipe.* | ✅ | holmes · his pipe |
 | 9 | *I had a country walk on Thursday and came home in a dreadful mess.* | ✅ | i · a country walk · thursday · home · a dreadful mess |
-| 10 | *I had a little moist red paint in the palm of my hand.* | ❌ | — |
+| 10 | *I had a little moist red paint in the palm of my hand.* | ✅ | i · a little moist red paint · the palm · my hand |
 
-### 2.7. Limitações Conhecidas
-- A regra `NP -> Det Adj N` admite apenas **um** adjetivo, pelo que a frase 10 (*"a little moist red paint"*) não é reconhecida. Uma solução é introduzir um sintagma adjetival recursivo: `AP -> Adj | Adj AP` e `NP -> Det AP N`.
-- O advérbio em *"She never said"* é absorvido pelo sujeito através de `NP -> NP Adv`, o que não é linguisticamente correto; a regra `VP -> Adv VP` seria mais adequada.
+### 2.7. Ambiguidade Estrutural
+Algumas frases produzem mais do que uma árvore (por exemplo, a frase 9 gera 6 e a frase 10 gera 5). Isto não é um erro: corresponde à **ambiguidade de ligação de sintagmas preposicionais** (*PP attachment*), um fenómeno real da língua. Em *"I had a little moist red paint in the palm of my hand"*, o sintagma *"in the palm"* pode modificar *"paint"* (a tinta que estava na palma) ou o verbo *"had"* (tinha-a na palma). Sem conhecimento semântico, ambas as leituras são gramaticalmente válidas. Os noun phrase chunks extraídos são os mesmos em todas as árvores.
 
 ---
 
@@ -107,8 +118,9 @@ Em estrito cumprimento do regulamento e da política institucional da UAlg (RT.8
 - **Ferramentas Utilizadas:** Modelos de Linguagem de Larga Escala (LLM / IA Generativa — Claude *[acrescentar outras, se aplicável]*).
 - **Finalidade:**
   1. Análise do projeto e explicação do funcionamento do `ChartParser` e das regras da gramática.
-  2. Validação das 10 frases de teste e identificação de limitações da gramática.
-  3. Geração da documentação técnica (este README).
+  2. Validação das 10 frases de teste e identificação de limitações da gramática (adjetivos múltiplos, posição dos advérbios, regra redundante `S -> N V`).
+  3. Revisão da gramática, simplificação de `np_chunk` e adição de comentários ao código.
+  4. Geração da documentação técnica (este README).
 - **Transparência e Domínio:** Toda a lógica gerada com auxílio das ferramentas foi inspecionada, testada com `check50` e assimilada pelo estudante para a respetiva defesa presencial.
 
 ### Exemplos de Prompts e Respostas
@@ -117,9 +129,9 @@ Em estrito cumprimento do regulamento e da política institucional da UAlg (RT.8
 - **Prompt:** *"Analisa este projeto, diz-me o que faz e como funciona"*
 - **Output Resumido da IA:** *"O programa usa uma gramática livre de contexto e um ChartParser do NLTK para gerar a árvore sintática de uma frase e extrair os sintagmas nominais mínimos. A regra Det Adj N aceita apenas um adjetivo, pelo que a frase 10 não é reconhecida; a regra S -> N V é redundante e gera árvores duplicadas."*
 
-#### Exemplo 2: *[A completar]*
-- **Prompt:** *...*
-- **Output Resumido da IA:** *...*
+#### Exemplo 2: Correção da gramática
+- **Prompt:** *"Então melhora o código atual e melhora o que for preciso, adiciona comentarios se necessário também"*
+- **Output Resumido da IA:** *"Foi introduzido um sintagma adjetival recursivo (AP -> Adj | Adj AP) para aceitar vários adjetivos seguidos, os advérbios passaram para o sintagma verbal (Adv VP, VP Adv), e foram removidas as regras S -> N V e NP -> NP Adv, que geravam árvores duplicadas. As 10 frases passam a ser reconhecidas e as frases agramaticais continuam a ser rejeitadas."*
 
 ---
 
