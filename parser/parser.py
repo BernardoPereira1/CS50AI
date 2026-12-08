@@ -80,12 +80,30 @@ def preprocess(sentence):
 
 def np_chunk(tree):
     """
-    Return a list of all noun phrase chunks in the sentence tree.
-    A noun phrase chunk is defined as any subtree of the sentence
-    whose label is "NP" that does not itself contain any other
-    noun phrases as subtrees.
+    Devolve todas as NP que NÃO contêm outras NP dentro delas (noun phrase chunks mínimas).
+    Percorre toda a árvore recursivamente.
     """
-    raise NotImplementedError
+    # Lista onde serão guardados os chunks mínimos (NP sem NP internas).
+    chunks = []
+
+    # Função auxiliar: verifica recursivamente se existe alguma NP descendente.
+    def has_inner_np(node):
+        if not isinstance(node, nltk.Tree):
+            return False
+        for child in node:
+            if isinstance(child, nltk.Tree):
+                if child.label() == "NP" or has_inner_np(child):
+                    return True
+        return False
+
+    # Percorre cada subárvore rotulada como NP e guarda apenas as que não têm NP internas.
+    for subtree in tree.subtrees(lambda t: isinstance(t, nltk.Tree) and t.label() == "NP"):
+        if not has_inner_np(subtree):
+            chunks.append(subtree)
+
+    # Devolve a lista de NP mínimas.
+    return chunks
+
 
 
 if __name__ == "__main__":
