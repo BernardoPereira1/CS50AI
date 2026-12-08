@@ -125,24 +125,23 @@ Em conformidade com a grelha de avaliação e a política de desenvolvimento ass
 
 Em estrito cumprimento do regulamento e da política institucional da UAlg (RT.89/2026) para a avaliação da componente prática:
 
-- **Ferramentas Utilizadas:** Modelos de Linguagem de Larga Escala (LLM / IA Generativa — Claude *[acrescentar outras, se aplicável]*).
-- **Finalidade:**
-  1. Análise do projeto e explicação do funcionamento do `ChartParser` e das regras da gramática.
-  2. Validação das 10 frases de teste e identificação de limitações da gramática (adjetivos múltiplos, posição dos advérbios, regra redundante `S -> N V`).
-  3. Revisão da gramática, simplificação de `np_chunk` e adição de comentários ao código.
-  4. Sugestão e implementação das funcionalidades extra (`funcoes_sintaticas.py`, `metricas.py` e `sugestoes.py`).
-  5. Geração da documentação técnica (este README e os ficheiros `FEATURE_*.md`).
+- **Ferramentas Utilizadas:** Modelos de Linguagem de Larga Escala (LLM / IA Generativa — Claude).
+- **Trabalho Base (desenvolvido pelo estudante):** a gramática (`NONTERMINALS`), a função `preprocess` e a função `np_chunk` foram implementadas pelo estudante, conforme o histórico de commits do repositório.
+- **Finalidade do Apoio de IA:**
+  1. Revisão da gramática já implementada: deteção de que a frase 10 não era reconhecida (só um adjetivo por sintagma nominal) e sugestão de correções às regras.
+  2. Conceção e implementação das funcionalidades extra (`funcoes_sintaticas.py`, `metricas.py` e `sugestoes.py`).
+  3. Apoio na redação da documentação técnica (este README e os ficheiros `FEATURE_*.md`).
 - **Transparência e Domínio:** Toda a lógica gerada com auxílio das ferramentas foi inspecionada, testada com `check50` e assimilada pelo estudante para a respetiva defesa presencial.
 
 ### Exemplos de Prompts e Respostas
 
-#### Exemplo 1: Análise do projeto
+#### Exemplo 1: Revisão da gramática
 - **Prompt:** *"Analisa este projeto, diz-me o que faz e como funciona"*
-- **Output Resumido da IA:** *"O programa usa uma gramática livre de contexto e um ChartParser do NLTK para gerar a árvore sintática de uma frase e extrair os sintagmas nominais mínimos. A regra Det Adj N aceita apenas um adjetivo, pelo que a frase 10 não é reconhecida; a regra S -> N V é redundante e gera árvores duplicadas."*
+- **Output Resumido da IA:** *"A regra Det Adj N aceita apenas um adjetivo, pelo que a frase 10 não é reconhecida. Pode ser introduzido um sintagma adjetival recursivo (AP -> Adj | Adj AP); os advérbios devem pertencer ao sintagma verbal (Adv VP, VP Adv), e a regra S -> N V é redundante e gera árvores duplicadas."*
 
-#### Exemplo 2: Correção da gramática
-- **Prompt:** *"Então melhora o código atual e melhora o que for preciso, adiciona comentarios se necessário também"*
-- **Output Resumido da IA:** *"Foi introduzido um sintagma adjetival recursivo (AP -> Adj | Adj AP) para aceitar vários adjetivos seguidos, os advérbios passaram para o sintagma verbal (Adv VP, VP Adv), e foram removidas as regras S -> N V e NP -> NP Adv, que geravam árvores duplicadas. As 10 frases passam a ser reconhecidas e as frases agramaticais continuam a ser rejeitadas."*
+#### Exemplo 2: Funcionalidades extra
+- **Prompt:** *"Preciso que me dês ideias para adicionar features ao trabalho além da base"*
+- **Output Resumido da IA:** *"Feature complexa: análise das funções sintáticas em português (sujeito, predicado, complementos), com tradução das palavras. Feature regular: métricas das árvores (altura, nós, ramificação, ambiguidade). Feature simples: sugestões para palavras desconhecidas com difflib ("Querias dizer 'holmes'?")."*
 
 ---
 
